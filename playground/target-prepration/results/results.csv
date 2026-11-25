@@ -1,0 +1,41 @@
+label,source,package,status,file,versionName,versionCode,size_mb,abis,note,url
+AMARadio,fdroid,com.ounben.amaradio,exists,com.ounben.amaradio-1.46-168.apk,1.46,168,17.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.ounben.amaradio
+Archiv,fdroid,com.armanmaurya.archiv,exists,com.armanmaurya.archiv-0.2.0-7.apk,0.2.0,7,28.6,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.armanmaurya.archiv
+ASComplete,fdroid,org.codeberg.patkek.ascomplete,exists,org.codeberg.patkek.ascomplete-1.0.0-44.apk,1.0.0,44,34.9,x86_64,"already present, skipped",https://f-droid.org/packages/org.codeberg.patkek.ascomplete
+Blazify,fdroid,com.blazify.music,exists,com.blazify.music-9.18.0-163.apk,9.18.0,163,12.3,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.blazify.music
+Book’s Story,fdroid,ua.acclorite.book_story,exists,ua.acclorite.book_story-1.8.0-14.apk,1.8.0,14,27.9,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/ua.acclorite.book_story
+Calculator (Unitto),fdroid,com.sadellie.unitto,exists,com.sadellie.unitto-Titanium_yellow-76.apk,Titanium yellow,76,5.4,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.sadellie.unitto
+Capy Reader,fdroid,com.capyreader.app,exists,com.capyreader.app-2026.11.1217-1217.apk,2026.11.1217,1217,14.0,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.capyreader.app
+CClauncher,fdroid,app.cclauncher,exists,app.cclauncher-v10.7.20-1450.apk,v10.7.20,1450,4.0,arm64-v8a,"already present, skipped",https://f-droid.org/packages/app.cclauncher
+Clock You,fdroid,com.bnyro.clock,exists,com.bnyro.clock-12.1-25.apk,12.1,25,4.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.bnyro.clock
+Connect You,fdroid,com.bnyro.contacts,exists,com.bnyro.contacts-12.0-35.apk,12.0,35,4.3,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.bnyro.contacts
+F-Droid Basic,fdroid,org.fdroid.basic,exists,org.fdroid.basic-2.0.3-2000053.apk,2.0.3,2000053,9.0,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/org.fdroid.basic
+FossWallet,fdroid,nz.eloque.foss_wallet,exists,nz.eloque.foss_wallet-0.52.0-122.apk,0.52.0,122,14.4,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/nz.eloque.foss_wallet
+Image Toolbox,fdroid,ru.tech.imageresizershrinker,exists,ru.tech.imageresizershrinker-4.1.0-foss-251.apk,4.1.0-foss,251,192.0,arm64-v8a armeabi-v7a x86_64,"already present, skipped",https://f-droid.org/packages/ru.tech.imageresizershrinker
+June,fdroid,com.denser.june,exists,com.denser.june-2.1.0-201000.apk,2.1.0,201000,34.3,arm64-v8a,"already present, skipped",https://f-droid.org/packages/com.denser.june
+Komi Store,fdroid,zed.rainxch.githubstore,exists,zed.rainxch.githubstore-1.9.2-21.apk,1.9.2,21,44.3,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/zed.rainxch.githubstore
+Kvaesitso,fdroid,de.mm20.launcher2.release,exists,de.mm20.launcher2.release-1.41.0-fdroid-2026091500.apk,1.41.0-fdroid,2026091500,14.0,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/de.mm20.launcher2.release
+Linkora,fdroid,com.sakethh.linkora,exists,com.sakethh.linkora-0.23.0-57.apk,0.23.0,57,12.0,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.sakethh.linkora
+localplayer,fdroid,com.cvc953.localplayer,exists,com.cvc953.localplayer-1.1.3-14.apk,1.1.3,14,10.7,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.cvc953.localplayer
+MyFinanceMate,fdroid,com.myfinancemate,exists,com.myfinancemate-1.2.0-3.apk,1.2.0,3,20.2,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.myfinancemate
+Next Player,fdroid,dev.anilbeesetti.nextplayer,exists,dev.anilbeesetti.nextplayer-0.20.0-77.apk,0.20.0,77,54.6,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/dev.anilbeesetti.nextplayer
+Paperize,fdroid,com.anthonyla.paperize,exists,com.anthonyla.paperize-4.2.1-58.apk,4.2.1,58,5.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.anthonyla.paperize
+PicCollage,fdroid,com.tailgunnerx.piccollage,exists,com.tailgunnerx.piccollage-1.0-1.apk,1.0,1,8.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.tailgunnerx.piccollage
+podium,fdroid,app.podiumpodcasts.podium,exists,app.podiumpodcasts.podium-1.0.0-alpha09-1000009.apk,1.0.0-alpha09,1000009,8.5,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/app.podiumpodcasts.podium
+Read You,fdroid,me.ash.reader,exists,me.ash.reader-0.16.2-47.apk,0.16.2,47,11.2,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/me.ash.reader
+ReFra,fdroid,com.dot.gallery,exists,com.dot.gallery-5.1.3-513004.apk,5.1.3,513004,116.2,arm64-v8a,"already present, skipped",https://f-droid.org/packages/com.dot.gallery
+Screen Time,fdroid,com.atharok.screentime,exists,com.atharok.screentime-1.4.1-13.apk,1.4.1,13,2.6,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.atharok.screentime
+Translate You,fdroid,com.bnyro.translate,exists,com.bnyro.translate-20.0-57.apk,20.0,57,9.9,arm64-v8a armeabi-v7a,"already present, skipped",https://f-droid.org/packages/com.bnyro.translate
+Trending AI,fdroid,whl.trending.ai,exists,whl.trending.ai-1.10.0-11000.apk,1.10.0,11000,6.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/whl.trending.ai
+Wall You,fdroid,com.bnyro.wallpaper,exists,com.bnyro.wallpaper-17.1-43.apk,17.1,43,4.1,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.bnyro.wallpaper
+Alkaa,play,com.escodro.alkaa,exists,com.escodro.alkaa-3.4.2-30402.apk,3.4.2,30402,3.8,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.escodro.alkaa
+Apk Analyzer,play,sk.styk.martin.apkanalyzer,exists,sk.styk.martin.apkanalyzer-4.2.0-40200.apk,4.2.0,40200,3.8,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=sk.styk.martin.apkanalyzer
+Clock,play,com.yassineabou.clock,exists,com.yassineabou.clock-1.6-6.apk,1.6,6,2.6,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.yassineabou.clock
+Feeder,play,com.nononsenseapps.feeder.play,exists,com.nononsenseapps.feeder.play-2.25.0-4191.apk,2.25.0,4191,24.9,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.nononsenseapps.feeder.play
+Habit Builder,play,com.ofalvai.habittracker,exists,com.ofalvai.habittracker-1.1.3-6.apk,1.1.3,6,2.7,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.ofalvai.habittracker
+Infotify,play,com.thecode.infotify,exists,com.thecode.infotify-3.0.0-3000.apk,3.0.0,3000,2.4,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.thecode.infotify
+MoeList,play,com.axiel7.moelist,exists,com.axiel7.moelist-4.1.2-408.apk,4.1.2,408,9.0,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.axiel7.moelist
+Open Note,play,com.yangdai.opennote,exists,com.yangdai.opennote-1.6.5-GP-1651.apk,1.6.5-GP,1651,12.1,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.yangdai.opennote
+QuickTask,play,com.codegalaxy.quicktask,exists,com.codegalaxy.quicktask-2.1.0-4.apk,2.1.0,4,5.9,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.codegalaxy.quicktask
+Remindee,play,com.wisnu.kurniawan.composetodolist,exists,com.wisnu.kurniawan.composetodolist-1.1.0-18.apk,1.1.0,18,4.8,arm64-v8a,"already present, skipped",https://play.google.com/store/apps/details?id=com.wisnu.kurniawan.composetodolist
+Look4Sat,fdroid,com.rtbishop.look4sat,exists,com.rtbishop.look4sat-4.4.9-449.apk,4.4.9,449,8.0,arm64-v8a armeabi-v7a x86 x86_64,"already present, skipped",https://f-droid.org/packages/com.rtbishop.look4sat

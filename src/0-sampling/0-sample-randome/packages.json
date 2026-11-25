@@ -1,0 +1,8 @@
+{
+  "_comment": "App code package prefixes (dotted) per app folder. Apps not listed use their applicationId (the folder name). Entries are needed where the applicationId is not the code namespace, or where the app's own modules live in sibling packages. Checked against the release-noR8 class list on 2026-11-08.",
+  "com.abeltarazona.composechallenge1": ["com.example.androiddevchallenge"],
+  "com.jhonsu01.opencallshield": ["com.opencallshield"],
+  "dev.riggaroo.countdowntimer": ["com.example.androiddevchallenge"],
+  "io.github.johnathan.minesweeper": ["com.minesweeper"],
+  "com.mhss.app.mybrain": ["com.mhss.app"]
+}

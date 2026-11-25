@@ -1,0 +1,4 @@
+androguard==4.1.4
+loguru==0.7.3
+frida==17.24.3
+anthropic==2.10.0

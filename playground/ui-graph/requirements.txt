@@ -1,0 +1,2 @@
+rustworkx==0.18.1
+duckdb==2.0.0

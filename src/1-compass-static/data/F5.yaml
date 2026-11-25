@@ -1,0 +1,247 @@
+# Pattern family F5 — derived by hand fromtoy app debug, see src/notes/step1-observations.md.
+# we need to load this in detector; we shouldn't never hard-codes a method name or a mask
+# Anything not observed is left empty / null = "unknown, don't match on it".
+# later i'll consier other koltin compiler versions (2.3, 2.4) and compose runtime 1.9, 2.0.0 -> 2.9.10, 2.0.20 -> 2.0.21
+# also later i have to
+family: F5
+description: >-
+  Kotlin 2.2 Compose compiler plugin, runtime 1.10, strong skipping on. Skip check through
+  Composer.shouldExecute(ZI)Z; non-restartable bodies and remember lowered to sourceInformation
+  markers (no replace group); lambda bodies are static `$lambda$N` methods reached through D8
+  ExternalSyntheticLambda bridges.
+toolchain_fingerprint:      # no versions.json yet: sources listed per field
+  kotlin: "2.2.10"               # temp/sources/ToyApp/gradle/libs.versions.toml
+  compose_compiler: "2.2.10"     # just got it from org.jetbrains.kotlin.plugin.compose = kotlin version
+  compose_runtime: "1.10.4"# inside APK META-INF/androidx.compose.runtime_runtime.version
+  compose_ui: "1.10.4"
+  compose_foundation: "1.10.4"
+  material3: "1.4.0"
+  navigation_compose: "2.8.5"
+  compose_bom: "2026.02.01"
+  agp: "9.4.1"
+  d8: "9.4.24"
+  dex_marker_prefix: "~~D8"# means it's R8
+observed_on:
+  - app: toyapp
+    config: C0
+    apk: temp/apks/dev.sina.toyapp_debug/ComposeTest-1-debug.apk
+    date: 2026-10-06
+
+composer:
+  plain_descriptors:
+    - "Landroidx/compose/runtime/Composer;"
+    - "Landroidx/compose/runtime/ComposerImpl;"
+  structural:
+    param_followed_only_by_ints: true
+    min_trailing_ints: 1
+    first_call_on_param_takes_const_int: true   # false for marker-only bodies (NoRestart): key goes to a static marker
+    self_returning_int_method: true             # (I)T* exists on T* -> startRestartGroup
+    result_reassigns_composer: true             # move-result-object after restart_open; later calls use that register
+  roles:                                        # name-free role signatures, verified on C0 + toy R8/R8full
+    # Matched by src/detector/roles.py. desc: T* = Composer type(s), U = return type of restart_close,
+    # java/* types exact, any other L…; = "some reference type" (R8 renames them); params order-free
+    # (R8 reorders them: shouldExecute is (IZ)Z on R8). next_call/prev_call look 2 Composer calls
+    # ahead/back and take a role name or a desc. paired_with = same call count per method.
+    # inlined_as = the form R8 leaves after inlining a thin wrapper (endReplaceGroup -> end(false)).
+    restart_open:     { desc: "(I)T*", first_in_method: true }
+    restart_close:    { desc: "()U", followed_by: ["move-result-object", "if-eqz", "invoke U.(Lkotlin/jvm/functions/Function2;)V"] }
+    update_scope:     { "on": "U", desc: "(Lkotlin/jvm/functions/Function2;)V" }   # the call in restart_close.followed_by; R8full inlines it to iput-object U.field
+    should_execute:   { desc: "(ZI)Z", args: ["skip_check_result", "dirty_and_1"] }   # replaces getSkipping in F5
+    skip_to_end:      { desc: "()V", prev_call: should_execute, next_call: restart_close }
+    skipping:         { desc: "()Z", next_call: skip_to_end, not_prev_call: "()V" }   # not in F5 app code; library code still has it
+                                                                                    # (not_prev_call keeps out getDefaultsInvalid, which follows startDefaults)
+    replace_open:     { desc: "(I)V", arg_is_const: true }
+    replace_close:    { desc: "()V", paired_with: replace_open, inlined_as: { desc: "(Z)V", const_arg: 0 } }
+    movable_open:     { desc: "(ILjava/lang/Object;)V" }
+    movable_close:    { desc: "()V", paired_with: movable_open, inlined_as: { desc: "(Z)V", const_arg: 0 } }
+    changed:          { descs: ["(Ljava/lang/Object;)Z", "(I)Z", "(J)Z", "(Z)Z", "(F)Z", "(D)Z", "(C)Z", "(B)Z", "(S)Z"] }
+    changed_instance: { desc: "(Ljava/lang/Object;)Z", merge_with: changed }      # same desc as changed(Object); not separable by shape
+    remembered_value: { desc: "()Ljava/lang/Object;" }
+    update_remembered: { desc: "(Ljava/lang/Object;)V", paired_with: remembered_value }
+    node_create:      { desc: "(Lkotlin/jvm/functions/Function0;)V", next_call: "()V" }   # always followed by useNode
+    node_use:         { desc: "()V", prev_call: node_create }
+    node_start_reusable: { desc: "()V", next_call: node_create }               # C0: via getInserting, R8: direct
+    node_end:         { desc: "()V", paired_with: node_create, inlined_as: { desc: "(Z)V", const_arg: 1 } }
+  plain_names:
+    restart_open: startRestartGroup
+    restart_close: endRestartGroup
+    update_scope: updateScope
+    replace_open: startReplaceGroup          # F1/F2: startReplaceableGroup
+    replace_close: endReplaceGroup
+    movable_open: startMovableGroup
+    movable_close: endMovableGroup
+    should_execute: shouldExecute
+    skipping: getSkipping
+    skip_to_end: skipToGroupEnd
+    changed: changed
+    changed_instance: changedInstance
+    remembered_value: rememberedValue
+    update_remembered: updateRememberedValue
+    node_start_reusable: startReusableNode
+    node_create: createNode
+    node_use: useNode
+    node_end: endNode
+  plain_names_inlined:             # name R8 leaves when the role is only reachable via inlined_as
+    replace_close: end
+    movable_close: end
+    node_end: end
+    update_scope: block            # R8 stores the lambda straight into RecomposeScopeImpl.block (field)
+
+# ---- Stage B: method shapes ----
+changed_encoding:
+  bits_per_param: 3
+  force_bit: 0
+  slot_shift: "3*i + 1"            # state bits of param i (i local to its $changed int)
+  state_values: { uncertain: 0, same: 1, different: 2, static: 3, unknown_stability_bit: 4 }
+  params_per_int: 10
+  receiver_takes_slot: true        # extension receiver and `this` occupy slot 0 (ScopedItem, ScreenHolder.Content)
+  skip_check_includes_stability_bit: false
+  skip_check_combination: and      # one and/compare per $changed int, all must equal "Same" pattern to skip
+  force_bit_source: first_int_only # shouldExecute gets $dirty & 1 from $changed, never from $changed1
+  mask_instruction_forms: ["and-int/lit8", "and-int/lit16", "const + and-int/2addr", "const/high16 + and-int/2addr"]
+  zero_param_skip: "$changed != 0 (if-eqz) -> should_execute(bool, $changed & 1)"
+  default_mask: one_bit_per_param  # bit i set => caller omitted param i; no test emitted for params without default
+  defaults_group: false            # static default expressions are evaluated inside the should_execute branch
+  generator: src/detector/tools/changed_masks.py
+  evidence: >-
+    Greeting and=0x3 cmp=0x2; Label and=0x93 cmp=0x92, $default tests 0x2/0x4; PrimitiveRow and=0x493 cmp=0x492;
+    WideRow ($dirty&0x12492493)==0x12492492 && ($dirty1&0x3)==0x2
+
+idioms:
+  restartable_body:
+    open: restart_open
+    optional_after_open: [source_information]
+    preamble: [default_tests, known_tests, changed_calls, dirty_or]
+    skip_check: { and_on_dirty: true, compare_op: ["if-eq", "if-ne"], then: should_execute }
+    skip_path: skip_to_end
+    optional_trace: { guard: trace_in_progress, start: trace_event_start, end: trace_event_end }
+    close: [restart_close, "move-result-object", "if-eqz", "new-instance <restart_lambda bridge>", update_scope]
+  nonrestartable_body:             # @NonRestartableComposable and inline-composable bodies
+    open: source_information_marker_start   # key is int arg 1 of the marker
+    close: source_information_marker_end
+    forbid: [restart_open, restart_close, update_scope, replace_open]
+    note: "No Composer call of its own; without source information only (… Composer, I)V + trace remain."
+  restart_lambda:
+    method_regex: '^.+\$lambda\$\d+$'
+    desc_suffix: "ILandroidx/compose/runtime/Composer;I)Lkotlin/Unit;"   # (params…, $changed, Composer, I)
+    body: ["or-int/lit8 $changed, 0x1", update_changed_flags, "invoke-static <composable>", "sget-object Unit.INSTANCE"]
+    allocated_by: "new-instance <Outer>$$ExternalSyntheticLambdaK + <init>(params…, I)V before update_scope"
+  lambda_body:                     # composable lambda content (singleton or remembered)
+    kind: static_method_on_outer_class
+    method_regexes:
+      - '^.+\$lambda\$\d+$'                 # Counter$lambda$15, CapturingContentButton$lambda$34
+      - '^lambda_{1,2}\d+\$lambda\$\d+$'    # ComposableSingletons: lambda_1429572480$lambda$0, lambda__469032408$lambda$0 (negative key)
+    desc_contains: "Landroidx/compose/runtime/Composer;I)Lkotlin/Unit;"
+    body_contains_any: [should_execute, skip_to_end]   # NO group call: the group is opened by ComposableLambdaImpl
+    trace_key_equals_wrapper_key: true
+    skip_mask_note: "unused scope receiver excluded: RowScope content tests 0x11/0x10"
+    bridge:
+      class_regex: '\$\$ExternalSyntheticLambda\d+;$'
+      method: invoke
+      descs:
+        - "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"                                         # Function2
+        - "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"                       # Function3 (scope content)
+        - "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"     # Function4 (nav route)
+      body: ["invoke-virtual Integer.intValue()I", "invoke-static <lambda body>", "return-object"]
+  remember:
+    sequence: [source_information_marker_start, remembered_value, "sget-object Composer.Companion", "invoke-virtual Composer$Companion.getEmpty()Ljava/lang/Object;", "if-ne", "<init-value>", update_remembered, source_information_marker_end]
+    marker_string_prefix: "CC(remember)"
+    auto_remembered_lambdas: true  # strong skipping memoizes onClick lambdas the same way
+  branch:
+    nested: [replace_open, replace_close]
+  keyed_loop:
+    nested: [replace_open, movable_open, movable_close, replace_close]
+    movable_key: "boxed key object (Integer.valueOf) as arg 2"
+  inline_layout:                   # inline Column/Row/Box leave no widget call, only these
+    sequence: [source_information_marker_start, node_start_reusable, node_create, node_use, "Updater.set-impl", node_end, source_information_marker_end]
+
+statics:                           # static helpers; names valid in C0/C1/C2 only
+  source_information:           { cls: "Landroidx/compose/runtime/ComposerKt;", name: sourceInformation, desc: "(Landroidx/compose/runtime/Composer;Ljava/lang/String;)V", present_in_c0: true, example: "C(Greeting)N(name)18@653L27:Shapes.kt#wedsh" }
+  source_information_marker_start: { cls: "Landroidx/compose/runtime/ComposerKt;", name: sourceInformationMarkerStart, desc: "(Landroidx/compose/runtime/Composer;ILjava/lang/String;)V", key_arg_index: 1, example: "C(NoRestart)N(text)53@1476L10:Shapes.kt#wedsh" }
+  source_information_marker_end: { cls: "Landroidx/compose/runtime/ComposerKt;", name: sourceInformationMarkerEnd, desc: "(Landroidx/compose/runtime/Composer;)V" }
+  trace_in_progress:            { cls: "Landroidx/compose/runtime/ComposerKt;", name: isTraceInProgress, desc: "()Z", present_in_c0: true }
+  trace_event_start:            { cls: "Landroidx/compose/runtime/ComposerKt;", name: traceEventStart, desc: "(IIILjava/lang/String;)V", key_arg_index: 0, string_arg_index: 3, string_is_fqn: true, example: "dev.sina.toyapp.Greeting (Shapes.kt:17)" }
+  trace_event_end:              { cls: "Landroidx/compose/runtime/ComposerKt;", name: traceEventEnd, desc: "()V" }
+  update_changed_flags:         { cls: "Landroidx/compose/runtime/RecomposeScopeImplKt;", name: updateChangedFlags, desc: "(I)I" }
+  lambda_wrappers:
+    - { cls: "Landroidx/compose/runtime/internal/ComposableLambdaKt;", name: composableLambdaInstance, desc: "(IZLjava/lang/Object;)Landroidx/compose/runtime/internal/ComposableLambda;", args: [key, tracked, block], where: "ComposableSingletons <clinit>, NavGraphBuilder lambdas" }
+    - { cls: "Landroidx/compose/runtime/internal/ComposableLambdaKt;", name: rememberComposableLambda, desc: "(IZLjava/lang/Object;Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/internal/ComposableLambda;", args: [key, tracked, block, composer, changed], where: "capturing content lambdas at the call site" }
+    - { cls: "Landroidx/compose/runtime/internal/ComposableLambdaKt;", name: composableLambda, desc: "(Landroidx/compose/runtime/Composer;IZLjava/lang/Object;)Landroidx/compose/runtime/internal/ComposableLambda;", args: [composer, key, tracked, block], where: "capturing content lambdas, older compiler (not in toy C0; body = a real Function class `<Fn>$N.invoke`)" }
+  singleton_class_regex: 'ComposableSingletons\$[A-Za-z0-9_]+Kt;$'
+  singleton_field_regex: '^lambda\$-?\d+$'            # lambda$1429572480 ; suffix == wrapper key
+  singleton_getter_regex: '^getLambda\$-?\d+\$\w+$'   # getLambda$1429572480$app ($app = module name, internal visibility)
+  singleton_access: "sget-object INSTANCE + invoke-virtual getter (not a direct sget of the field)"
+
+widgets:                           # Stage D naming table (Step 8). Names are used only where the callee's name is in the
+                                   # DEX (C0/C1, Picocrypt's kept Compose); on R8 the key catalogue names by group key.
+  packages: ["Landroidx/compose/material3/", "Landroidx/compose/material/", "Landroidx/compose/foundation/", "Landroidx/compose/ui/", "Landroidx/navigation/compose/", "Landroidx/lifecycle/"]
+  roles: [text, button, input, chip, list, list_items, nav_host, nav_route, nav_controller, layout_column, layout_row,
+          layout_box, modifier_padding, modifier_clickable, modifier_scroll, modifier_align, scroll_state,
+          effect, state, state_read, state_remember, viewmodel]   # closed set
+  known:                           # composable calls and modifiers (observed spelling in toy C0 in `observed`)
+    - { cls: "Landroidx/compose/material3/TextKt;",        name_prefix: Text,       role: text, observed: "Text-Nvy7gAk" }
+    - { cls: "Landroidx/compose/material3/ButtonKt;",      name_prefix: Button,     role: button, content_lambda_param: last_function }
+    - { cls: "Landroidx/compose/material3/TextFieldKt;",   name_prefix: TextField,  role: input, handler_params: [onValueChange] }
+    - { cls: "Landroidx/compose/material3/ChipKt;",        name_prefix: AssistChip, role: chip }
+    - { cls: "Landroidx/compose/foundation/lazy/LazyDslKt;", name_prefix: LazyColumn, role: list }
+    - { cls: "Landroidx/compose/foundation/lazy/LazyListScope;", name_prefix: items, role: list_items }   # DSL call in the LazyColumn builder
+    - { cls: "Landroidx/navigation/compose/NavHostKt;",    name_prefix: NavHost,    role: nav_host }
+    - { cls: "Landroidx/navigation/compose/NavHostControllerKt;", name_prefix: rememberNavController, role: nav_controller }
+    - { cls: "Landroidx/navigation/compose/NavGraphBuilderKt;", name_prefix: composable, role: nav_route, route_string_arg: 1, observed: "composable$default" }
+    - { cls: "Landroidx/compose/foundation/layout/ColumnKt;", name_prefix: columnMeasurePolicy, role: layout_column }   # inline layout marker
+    - { cls: "Landroidx/compose/foundation/layout/RowKt;",    name_prefix: rowMeasurePolicy,    role: layout_row }
+    - { cls: "Landroidx/compose/foundation/layout/BoxKt;",    name_prefix: maybeCachedBoxMeasurePolicy, role: layout_box }
+    - { cls: "Landroidx/compose/foundation/layout/BoxKt;",    name_prefix: rememberBoxMeasurePolicy, role: layout_box }   # Compose 1.5/1.6
+    - { cls: "Landroidx/compose/foundation/layout/PaddingKt;", name_prefix: padding,  role: modifier_padding, observed: "padding-3ABfNKs" }
+    - { cls: "Landroidx/compose/foundation/ClickableKt;",  name_prefix: clickable,  role: modifier_clickable, handler_params: [onClick], observed: "clickable-oSLSa3U$default" }
+    - { cls: "Landroidx/compose/foundation/ScrollKt;",     name_prefix: verticalScroll, role: modifier_scroll, observed: "verticalScroll$default" }
+    - { cls: "Landroidx/compose/foundation/ScrollKt;",     name_prefix: rememberScrollState, role: scroll_state }
+    - { cls: "Landroidx/compose/foundation/layout/ColumnScope;", name_prefix: align, role: modifier_align }
+    - { cls: "Landroidx/lifecycle/compose/FlowExtKt;",     name_prefix: collectAsStateWithLifecycle, role: state_read }
+    - { cls: "Landroidx/lifecycle/viewmodel/compose/ViewModelKt;", name_prefix: viewModel, role: viewmodel }
+  runtime_allow:                   # androidx.compose.runtime calls that are emits (effects / state); `remember` is the remembered_value role
+    - { cls: "Landroidx/compose/runtime/EffectsKt;",          name_prefix: LaunchedEffect,    role: effect }
+    - { cls: "Landroidx/compose/runtime/EffectsKt;",          name_prefix: DisposableEffect,  role: effect }
+    - { cls: "Landroidx/compose/runtime/EffectsKt;",          name_prefix: SideEffect,        role: effect }
+    - { cls: "Landroidx/compose/runtime/SnapshotStateKt;",    name_prefix: collectAsState,    role: state_read }
+    - { cls: "Landroidx/compose/runtime/SnapshotStateKt;",    name_prefix: mutableStateOf,    role: state, observed: "mutableStateOf$default" }
+    - { cls: "Landroidx/compose/runtime/SnapshotIntStateKt;", name_prefix: mutableIntStateOf, role: state }
+    - { cls: "Landroidx/compose/runtime/saveable/RememberSaveableKt;", name_prefix: rememberSaveable, role: state_remember }
+  ignore:                          # inline-layout / composition plumbing: never an emit
+    - { cls: "Landroidx/compose/ui/ComposedModifierKt;", name_prefix: materializeModifier }
+    - { cls: "Landroidx/compose/runtime/Updater;" }
+    - { cls: "Landroidx/compose/ui/node/ComposeUiNode$Companion;" }
+    - { cls: "Landroidx/compose/runtime/ComposablesKt;" }
+    - { cls: "Landroidx/compose/runtime/internal/ComposableLambdaKt;" }    # wrappers: content edges, not emits
+    - { cls: "Landroidx/compose/runtime/ComposerKt;" }   # sourceInformation* / trace markers (debug only; stripped on R8)
+  name_mangling: { strip_after: ["-", "$"] }   # Text-Nvy7gAk -> Text ; composable$default -> composable
+
+group_keys_c0:                     # for the Step 7 cross-build join test (const form in all cases)
+  Greeting: 0xcdfee9c9             # -838932023
+  Label: 0xc12bedbe                # -1054085698 (method Label-FNF3uiM)
+  NoRestart: 0x04d11370            # 80810864, marker key
+  StaticContentButton: 0xd591a170  # -711876240
+  Counter: 0xc3809091              # -1014984559
+  PrimitiveRow: 0xe773dd4b         # -411837109
+  WideRow: 0x184041d5              # 406864341
+  SecondModuleScreen: 0xfc60ecb0   # -60756816 (feature-two)
+  SecondInternal: 0x9ef0e30b       # -1628380405 (feature-two)
+  lambda_ComposableSingletons_ShapesKt: 0x55358b80   # 1429572480
+  lambda_Counter_content: 0x5aa712a1                 # 1520898721
+
+deviations_from_expectation:       # one bullet each; these become thesis findings
+  - "Skip check calls Composer.shouldExecute(ZI)Z (args: skip-test bool, $dirty&1); getSkipping()Z never appears."
+  - "@NonRestartableComposable and remember emit no replace group: only ComposerKt.sourceInformationMarkerStart(Composer,I,String)/MarkerEnd, key as marker arg."
+  - "startReplaceGroup appears only for control flow (Branching, forEach in KeyedList); startReplaceableGroup absent."
+  - "Lambda bodies (restart and content) are static `<Fn>$lambda$N` methods on the outer class; no `$Fn$1` / `lambda-N$1` classes. D8 ExternalSyntheticLambda bridges unbox Integer and forward."
+  - "Content lambda bodies contain no start*Group call; LAMBDA_BODY must be recognised via shouldExecute/skipToGroupEnd/trace, not a group."
+  - "Singleton field is `lambda$<key>` accessed via INSTANCE + `getLambda$<key>$app()`; the numeric suffix equals the composableLambdaInstance key."
+  - "rememberComposableLambda key equals the traceEventStart key inside the lambda body (call site <-> body join)."
+  - "Composable with an inline-class param is name-mangled itself (Label-FNF3uiM) and its restart lambda uses `_` (Label_FNF3uiM$lambda$1)."
+  - "Defaults with static expressions produce no defaults group (compiler report hasDefaults=0); default values are materialised inside the shouldExecute branch."
+  - "Extension receiver and `this` occupy $changed slot 0."
+  - "sourceInformation strings carry parameter names N(...) and inline-class tags (color:c#ui.graphics.Color)."
+  - "Step 0 expected the inline composable InlineFrame to have no method in DEX; C0 DOES contain ShapesKt.InlineFrame(Function2;Composer;I)V (marker-only body, key -1587198304), but it is never called: the body is inlined at the call site under the same `CC(InlineFrame)` marker string. GT must count it as present-but-uncalled; `CC(` prefix marks an inlined call, `C(` a normal one."
+  - "Inline library layouts (Column, Box) leave no widget call: only marker pairs, node calls (startReusableNode/createNode/useNode/endNode), Updater.*-impl and *MeasurePolicy."
+  - "Step 1 doc changed_masks.py shifts param i by 3(i+1); correct shift is 3i+1 (fixed in src/detector/tools/changed_masks.py)."
+  - "Nav routes use NavGraphBuilderKt.composable$default (synthetic default-args variant), route string at arg 1."

@@ -1,0 +1,42 @@
+# Target APK list. Any line containing a Google Play or F-Droid link is fetched.
+# Format: "Name: <link>" (or the name on the line above the link). Edit and re-run ./run.sh.
+AMARadio: https://f-droid.org/packages/com.ounben.amaradio/
+Archiv: https://f-droid.org/packages/com.armanmaurya.archiv/
+ASComplete: https://f-droid.org/packages/org.codeberg.patkek.ascomplete/
+Blazify: https://f-droid.org/packages/com.blazify.music/
+Book’s Story: https://f-droid.org/packages/ua.acclorite.book_story/
+Calculator (Unitto): https://f-droid.org/packages/com.sadellie.unitto/
+Capy Reader: https://f-droid.org/packages/com.capyreader.app/
+CClauncher: https://f-droid.org/packages/app.cclauncher/
+Clock You: https://f-droid.org/packages/com.bnyro.clock/
+Connect You: https://f-droid.org/packages/com.bnyro.contacts/
+F-Droid Basic: https://f-droid.org/packages/org.fdroid.basic/
+FossWallet: https://f-droid.org/packages/nz.eloque.foss_wallet/
+Image Toolbox: https://f-droid.org/packages/ru.tech.imageresizershrinker/
+June: https://f-droid.org/packages/com.denser.june/
+Komi Store: https://f-droid.org/packages/zed.rainxch.githubstore/
+Kvaesitso: https://f-droid.org/packages/de.mm20.launcher2.release/
+Linkora: https://f-droid.org/packages/com.sakethh.linkora/
+localplayer: https://f-droid.org/packages/com.cvc953.localplayer/
+Look4Sat: https://f-droid.org/packages/com.rtbishop.look4sat/
+MyFinanceMate: https://f-droid.org/packages/com.myfinancemate/
+Next Player: https://f-droid.org/packages/dev.anilbeesetti.nextplayer/
+Paperize: https://f-droid.org/packages/com.anthonyla.paperize/
+PicCollage: https://f-droid.org/packages/com.tailgunnerx.piccollage/
+podium: https://f-droid.org/packages/app.podiumpodcasts.podium/
+Read You: https://f-droid.org/packages/me.ash.reader/
+ReFra: https://f-droid.org/packages/com.dot.gallery/
+Screen Time: https://f-droid.org/packages/com.atharok.screentime/
+Translate You: https://f-droid.org/packages/com.bnyro.translate/
+Trending AI: https://f-droid.org/packages/whl.trending.ai/
+Wall You: https://f-droid.org/packages/com.bnyro.wallpaper/
+Alkaa: https://play.google.com/store/apps/details?id=com.escodro.alkaa
+Apk Analyzer: https://play.google.com/store/apps/details?id=sk.styk.martin.apkanalyzer
+Clock: https://play.google.com/store/apps/details?id=com.yassineabou.clock
+Feeder: https://play.google.com/store/apps/details?id=com.nononsenseapps.feeder.play
+Habit Builder: https://play.google.com/store/apps/details?id=com.ofalvai.habittracker
+Infotify: https://play.google.com/store/apps/details?id=com.thecode.infotify
+MoeList: https://play.google.com/store/apps/details?id=com.axiel7.moelist
+Open Note: https://play.google.com/store/apps/details?id=com.yangdai.opennote
+QuickTask: https://play.google.com/store/apps/details?id=com.codegalaxy.quicktask
+Remindee: https://play.google.com/store/apps/details?id=com.wisnu.kurniawan.composetodolist
